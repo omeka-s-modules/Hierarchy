@@ -21,14 +21,23 @@ class Module extends AbstractModule
 
         $acl = $this->getServiceLocator()->get('Omeka\Acl');
 
-        // Allow all users to access public hierarchies
+        // Allow all users to read hierarchies. Write access is left to
+        // admin roles, which are granted all privileges by core.
         $acl->allow(
             null,
-            ['Hierarchy\Entity\Hierarchy',
-                'Hierarchy\Entity\HierarchyGrouping',
-                'Hierarchy\Api\Adapter\HierarchyGroupingAdapter',
+            [
                 'Hierarchy\Api\Adapter\HierarchyAdapter',
+                'Hierarchy\Api\Adapter\HierarchyGroupingAdapter',
             ],
+            ['search', 'read']
+        );
+        $acl->allow(
+            null,
+            [
+                'Hierarchy\Entity\Hierarchy',
+                'Hierarchy\Entity\HierarchyGrouping',
+            ],
+            'read'
         );
         $acl->allow(null, 'Hierarchy\Controller\Site\Index', 'hierarchy');
     }
