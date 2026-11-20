@@ -82,6 +82,38 @@ class HierarchyGroupingAdapter extends AbstractEntityAdapter
         }
     }
 
+    /**
+     * Delete a grouping along with all of its descendant groupings.
+     *
+     * parent_grouping has no foreign key, so descendants are not removed by
+     * the database and would otherwise point to a missing parent.
+     */
+    public function deleteEntity(Request $request)
+    {
+        $entity = parent::deleteEntity($request);
+        $repository = $this->getEntityManager()->getRepository($this->getEntityClass());
+        $parentIds = [$entity->getId()];
+        $visited = [$entity->getId() => true];
+        while ($parentIds) {
+            $children = $repository->findBy([
+                'hierarchy' => $entity->getHierarchy(),
+                'parent_grouping' => $parentIds,
+            ]);
+            $parentIds = [];
+            foreach ($children as $child) {
+                // Guard against cycles in parent_grouping
+                if (isset($visited[$child->getId()])) {
+                    continue;
+                }
+                $visited[$child->getId()] = true;
+                $this->authorize($child, Request::DELETE);
+                $this->getEntityManager()->remove($child);
+                $parentIds[] = $child->getId();
+            }
+        }
+        return $entity;
+    }
+
     public function hydrate(Request $request, EntityInterface $entity,
         ErrorStore $errorStore
     ) {

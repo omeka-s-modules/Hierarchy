@@ -70,6 +70,8 @@ class HierarchyUpdater
                     // Delete groupings with disabled flag
                     if (isset($groupingID)) {
                         $this->response = $this->api->delete('hierarchy_grouping', $groupingID);
+                        // The API also deleted all descendants, so skip them
+                        continue;
                     } else {
                         // Ignore if newly created grouping marked for deletion
                         continue;
