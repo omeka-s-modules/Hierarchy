@@ -9,6 +9,8 @@ use Omeka\Stdlib\ErrorStore;
 
 class HierarchyAdapter extends AbstractEntityAdapter
 {
+    use RequestValueTrait;
+
     protected $sortFields = [
         'id' => 'id',
         'label' => 'label',
@@ -49,13 +51,14 @@ class HierarchyAdapter extends AbstractEntityAdapter
     public function hydrate(Request $request, EntityInterface $entity,
         ErrorStore $errorStore
     ) {
-        if ($this->shouldHydrate($request, 'label')) {
-            $entity->setLabel($request->getValue('label'));
+        if ($key = $this->getHydrateKey($request, 'o-module-hierarchy:label', 'label')) {
+            $entity->setLabel($request->getValue($key));
         }
-        // (Re-)order blocks by their order in the input
+        // Use an explicit position if sent; otherwise (re-)order hierarchies
+        // by their order in the input
         static $position = 1;
-        if ($this->shouldHydrate($request, 'position')) {
-            $entity->setPosition($position++);
+        if ($key = $this->getHydrateKey($request, 'o-module-hierarchy:position', 'position')) {
+            $entity->setPosition($this->getPositionFromValue($request->getValue($key), $position));
         }
     }
 }

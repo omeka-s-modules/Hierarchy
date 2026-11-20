@@ -9,6 +9,8 @@ use Omeka\Stdlib\ErrorStore;
 
 class HierarchyGroupingAdapter extends AbstractEntityAdapter
 {
+    use RequestValueTrait;
+
     protected $sortFields = [
         'id' => 'id',
         'label' => 'label',
@@ -83,28 +85,30 @@ class HierarchyGroupingAdapter extends AbstractEntityAdapter
     public function hydrate(Request $request, EntityInterface $entity,
         ErrorStore $errorStore
     ) {
-        if ($this->shouldHydrate($request, 'item_set')) {
+        if ($key = $this->getHydrateKey($request, 'o:item_set', 'item_set')) {
             // If no itemSet, save to DB as null
             $itemSet = null;
-            if ($request->getValue('item_set')) {
-                $itemSet = $this->getAdapter('item_sets')->findEntity($request->getValue('item_set'));
+            $itemSetId = $this->getIdFromValue($request->getValue($key));
+            if ($itemSetId) {
+                $itemSet = $this->getAdapter('item_sets')->findEntity($itemSetId);
             }
             $entity->setItemSet($itemSet);
         }
-        if ($this->shouldHydrate($request, 'parent_grouping')) {
-            $entity->setParentGrouping($request->getValue('parent_grouping'));
+        if ($key = $this->getHydrateKey($request, 'o-module-hierarchy:parent_grouping', 'parent_grouping')) {
+            $entity->setParentGrouping($request->getValue($key));
         }
-        if ($this->shouldHydrate($request, 'label')) {
-            $entity->setLabel($request->getValue('label'));
+        if ($key = $this->getHydrateKey($request, 'o-module-hierarchy:label', 'label')) {
+            $entity->setLabel($request->getValue($key));
         }
-        if ($this->shouldHydrate($request, 'hierarchy')) {
-            $hierarchy = $this->getAdapter('hierarchy')->findEntity($request->getValue('hierarchy'));
+        if ($key = $this->getHydrateKey($request, 'o-module-hierarchy:hierarchy', 'hierarchy')) {
+            $hierarchy = $this->getAdapter('hierarchy')->findEntity($this->getIdFromValue($request->getValue($key)));
             $entity->setHierarchy($hierarchy);
         }
-        // (Re-)order groupings by their order in the input
+        // Use an explicit position if sent; otherwise (re-)order groupings by
+        // their order in the input
         static $position = 1;
-        if ($this->shouldHydrate($request, 'position')) {
-            $entity->setPosition($position++);
+        if ($key = $this->getHydrateKey($request, 'o-module-hierarchy:position', 'position')) {
+            $entity->setPosition($this->getPositionFromValue($request->getValue($key), $position));
         }
     }
 }
