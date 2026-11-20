@@ -103,7 +103,7 @@ class HierarchyBuilder
                     }
                 }
             };
-            $createGroupings($roots, null, []);
+            $createGroupings($roots, 0, []);
 
             $this->connection->commit();
         } catch (\Exception $e) {
