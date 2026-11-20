@@ -127,14 +127,20 @@ class HierarchyGroupingAdapter extends AbstractEntityAdapter
             $entity->setItemSet($itemSet);
         }
         if ($key = $this->getHydrateKey($request, 'o-module-hierarchy:parent_grouping', 'parent_grouping')) {
-            $entity->setParentGrouping($request->getValue($key));
+            // Store top-level groupings with a parent of 0, matching the admin
+            // UI, whether the parent is sent as null, '' or 0
+            $entity->setParentGrouping((int) $this->getIdFromValue($request->getValue($key)));
         }
         if ($key = $this->getHydrateKey($request, 'o-module-hierarchy:label', 'label')) {
             $entity->setLabel($request->getValue($key));
         }
         if ($key = $this->getHydrateKey($request, 'o-module-hierarchy:hierarchy', 'hierarchy')) {
-            $hierarchy = $this->getAdapter('hierarchy')->findEntity($this->getIdFromValue($request->getValue($key)));
-            $entity->setHierarchy($hierarchy);
+            // If no hierarchy is given, leave it unset so validateEntity()
+            // reports the error instead of findEntity() throwing
+            $hierarchyId = $this->getIdFromValue($request->getValue($key));
+            if ($hierarchyId) {
+                $entity->setHierarchy($this->getAdapter('hierarchy')->findEntity($hierarchyId));
+            }
         }
         // Use an explicit position if sent; otherwise (re-)order groupings by
         // their order in the input
