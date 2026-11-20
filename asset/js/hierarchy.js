@@ -128,7 +128,7 @@
             Omeka.markDirty($(this).closest('form'));
         });
 
-        $('form').submit(function(e) {
+        $('#hierarchy-form').submit(function(e) {
             $('#hierarchies .block').each(function(hierarchyIndex) {
                 var thisHierarchy = $(this);
                 var thisJstree = thisHierarchy.find('#nav-tree').jstree();

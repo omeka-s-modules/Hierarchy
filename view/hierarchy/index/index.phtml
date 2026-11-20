@@ -15,6 +15,12 @@ $form->prepare();
 </div>
 <div id="new-hierarchy">
     <button type= "button" class="hierarchy-add"><?php echo $escapeHtml($this->translate('Add Hierarchy')); ?></button>
+    <button type="submit" form="hierarchy-build-form"><?php echo $escapeHtml($translate('Build Hierarchy from metadata')); ?></button>
 </div>
 <?php echo $this->hierarchyHelper()->hierarchyFormElements($form); ?>
 <?php echo $this->form()->closeTag($form); ?>
+<?php
+$buildForm->setAttribute('action', $this->url('admin/hierarchy/action', ['action' => 'build']));
+$buildForm->prepare();
+echo $this->form($buildForm);
+?>

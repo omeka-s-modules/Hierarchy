@@ -30,6 +30,7 @@ return [
     'service_manager' => [
         'factories' => [
             \Hierarchy\Service\HierarchyUpdater\HierarchyUpdater::class => \Hierarchy\Service\HierarchyUpdater\HierarchyUpdaterFactory::class,
+            \Hierarchy\Service\HierarchyBuilder\HierarchyBuilder::class => \Hierarchy\Service\HierarchyBuilder\HierarchyBuilderFactory::class,
         ],
         'aliases' => [
             \Hierarchy\Service\HierarchyUpdater::class => \Hierarchy\Service\HierarchyUpdater\HierarchyUpdater::class,

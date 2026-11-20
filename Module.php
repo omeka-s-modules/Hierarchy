@@ -10,6 +10,23 @@ use Laminas\EventManager\Event;
 
 class Module extends AbstractModule
 {
+    /**
+     * Relational properties used to build a hierarchy from item set metadata.
+     *
+     * Keys are property terms; values give the direction of the linked item
+     * set relative to the item set holding the value:
+     *   - 'parent': the value is the parent (this set isPartOf the value)
+     *   - 'child': the value is a child (this set hasPart the value)
+     *
+     * Terms whose vocabulary is not installed are skipped.
+     */
+    const RELATIONAL_PROPERTIES = [
+        'dcterms:isPartOf' => 'parent',
+        'dcterms:hasPart' => 'child',
+        'rico:isOrWasIncludedIn' => 'parent',
+        'rico:includesOrIncluded' => 'child',
+    ];
+
     public function getConfig()
     {
         return include __DIR__ . '/config/module.config.php';
