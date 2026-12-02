@@ -1,6 +1,7 @@
 <?php
 namespace Hierarchy;
 
+use Composer\Semver\Comparator;
 use Omeka\Module\AbstractModule;
 use Omeka\Entity\Item;
 use Laminas\ServiceManager\ServiceLocatorInterface;
@@ -63,9 +64,10 @@ class Module extends AbstractModule
     {
         $connection = $serviceLocator->get('Omeka\Connection');
         $connection->exec('CREATE TABLE hierarchy_grouping (id INT AUTO_INCREMENT NOT NULL, item_set_id INT DEFAULT NULL, hierarchy_id INT NOT NULL, parent_grouping INT DEFAULT NULL, `label` VARCHAR(255) DEFAULT NULL, position INT NOT NULL, INDEX IDX_DCDE57FF960278D7 (item_set_id), INDEX IDX_DCDE57FF582A8328 (hierarchy_id), PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB;');
-        $connection->exec('CREATE TABLE hierarchy (id INT AUTO_INCREMENT NOT NULL, `label` VARCHAR(255) DEFAULT NULL, position INT NOT NULL, PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB;');
+        $connection->exec('CREATE TABLE hierarchy (id INT AUTO_INCREMENT NOT NULL, item_set_id INT DEFAULT NULL, `label` VARCHAR(255) DEFAULT NULL, position INT NOT NULL, INDEX IDX_FA7A28AE960278D7 (item_set_id), PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB;');
         $connection->exec('ALTER TABLE hierarchy_grouping ADD CONSTRAINT FK_DCDE57FF960278D7 FOREIGN KEY (item_set_id) REFERENCES item_set (id) ON DELETE SET NULL;');
         $connection->exec('ALTER TABLE hierarchy_grouping ADD CONSTRAINT FK_DCDE57FF582A8328 FOREIGN KEY (hierarchy_id) REFERENCES hierarchy (id) ON DELETE CASCADE;');
+        $connection->exec('ALTER TABLE hierarchy ADD CONSTRAINT FK_FA7A28AE960278D7 FOREIGN KEY (item_set_id) REFERENCES item_set (id) ON DELETE SET NULL;');
 
         $api = $serviceLocator->get('Omeka\ApiManager');
         $sites = $api->search('sites', [])->getContent();
@@ -101,6 +103,19 @@ class Module extends AbstractModule
             $siteSettings->delete('hierarchy_link_itemSet');
             $siteSettings->delete('hierarchy_show_itemSet_metadata');
             $siteSettings->delete('site_hierarchies');
+        }
+    }
+
+    public function upgrade($oldVersion, $newVersion, ServiceLocatorInterface $serviceLocator)
+    {
+        $connection = $serviceLocator->get('Omeka\Connection');
+        if (Comparator::lessThan($oldVersion, '1.3.0')) {
+            // Track the item set a hierarchy was built from.
+            $connection->exec('ALTER TABLE hierarchy ADD item_set_id INT DEFAULT NULL;');
+            $connection->exec('CREATE INDEX IDX_FA7A28AE960278D7 ON hierarchy (item_set_id);');
+            $connection->exec('ALTER TABLE hierarchy ADD CONSTRAINT FK_FA7A28AE960278D7 FOREIGN KEY (item_set_id) REFERENCES item_set (id) ON DELETE SET NULL;');
+            // Store top-level groupings created with a null parent as 0.
+            $connection->exec('UPDATE hierarchy_grouping SET parent_grouping = 0 WHERE parent_grouping IS NULL;');
         }
     }
 

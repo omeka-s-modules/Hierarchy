@@ -203,4 +203,12 @@
             }
         })());
     });
+    // Enable the build button only once an item set is selected.
+    $(document).on('change', '#hierarchy-build-item-set', function () {
+        $('#hierarchy-build-button').prop('disabled', !$(this).val());
+    });
+    // Browsers may restore a selection when returning to the page.
+    $(function () {
+        $('#hierarchy-build-item-set').trigger('change');
+    });
 })(window.jQuery);

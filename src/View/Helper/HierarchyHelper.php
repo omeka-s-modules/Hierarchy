@@ -30,6 +30,7 @@ class HierarchyHelper extends AbstractHelper
             'label' => $hierarchy ? $hierarchy->getLabel() : null,
             'jsTreeData' => $hierarchy ? $this->toJstree($hierarchy) : '',
             'hierarchyContent' => $this->formElement($form, $hierarchy),
+            'builtItemSet' => $hierarchy ? $hierarchy->getItemSet() : null,
         ]);
     }
 

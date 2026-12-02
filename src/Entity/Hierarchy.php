@@ -2,6 +2,7 @@
 namespace Hierarchy\Entity;
 
 use Omeka\Entity\AbstractEntity;
+use Omeka\Entity\ItemSet;
 
 /**
  * @Entity
@@ -24,6 +25,20 @@ class Hierarchy extends AbstractEntity
      * @Column(type="integer")
      */
     protected $position;
+
+    /**
+     * The item set this hierarchy was built from, if it was built from
+     * relational metadata.
+     *
+     * @ManyToOne(
+     *     targetEntity="Omeka\Entity\ItemSet"
+     * )
+     * @JoinColumn(
+     *     nullable=true,
+     *     onDelete="SET NULL"
+     * )
+     */
+    protected $item_set;
 
     public function getId()
     {
@@ -48,5 +63,15 @@ class Hierarchy extends AbstractEntity
     public function getPosition()
     {
         return $this->position;
+    }
+
+    public function setItemSet(?ItemSet $itemSet = null)
+    {
+        $this->item_set = $itemSet;
+    }
+
+    public function getItemSet()
+    {
+        return $this->item_set;
     }
 }

@@ -18,6 +18,9 @@ $escape = $this->plugin('escapeHtml');
         <input type="hidden" name="hierarchy[__hierarchyIndex__]">
         <?php echo $hierarchyContent; ?>
         <button type="button" class="grouping-add"><?php echo $translate('Add grouping'); ?></button>
+        <?php if (!empty($builtItemSet)): ?>
+        <button type="submit" class="hierarchy-rebuild" form="hierarchy-build-form" name="rebuild_item_set_id" value="<?php echo $escape($builtItemSet->id()); ?>" formnovalidate title="<?php echo $escape(sprintf($translate('Rebuilds this hierarchy from the metadata of "%s" and the item sets linked below it, overwriting changes made to its tree here.'), $builtItemSet->displayTitle())); ?>"><?php echo $translate('Rebuild Hierarchy'); ?></button>
+        <?php endif; ?>
         <div id="nav-tree"
             data-link-form-url="<?php echo $escape($this->url('admin/hierarchy/action', ['action' => 'grouping-form'], true)); ?>"
             data-jstree-data="<?php echo $escape(json_encode($jsTreeData)); ?>"></div>

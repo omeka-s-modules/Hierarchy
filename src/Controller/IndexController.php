@@ -35,21 +35,43 @@ class IndexController extends AbstractActionController
             return $this->redirect()->toRoute('admin/hierarchy');
         }
 
+        // "Rebuild Hierarchy" buttons send their own item set ID; the
+        // dropdown sends item_set_id.
+        $itemSetId = (int) ($this->params()->fromPost('rebuild_item_set_id') ?: $this->params()->fromPost('item_set_id'));
+        $itemSets = $itemSetId ? $this->api()->search('item_sets', ['id' => $itemSetId])->getContent() : [];
+        if (!$itemSets) {
+            $this->messenger()->addError('Select an item set to build a hierarchy from.'); // @translate
+            return $this->redirect()->toRoute('admin/hierarchy');
+        }
         $label = sprintf(
             $this->translate('Relational metadata (%s)'), // @translate
-            date('Y-m-d H:i')
+            $itemSets[0]->displayTitle()
         );
-        $result = $this->hierarchyBuilder->build(Module::RELATIONAL_PROPERTIES, $label);
+        $result = $this->hierarchyBuilder->build(Module::RELATIONAL_PROPERTIES, $itemSetId, $label);
         if (!$result) {
             $this->messenger()->addWarning(new Message(
-                'No hierarchy was built: no item sets are linked to other item sets by %s.', // @translate
+                'No hierarchy was built or rebuilt: no item sets are linked below "%1$s" by %2$s.', // @translate
+                $itemSets[0]->displayTitle(),
                 implode(', ', array_keys(Module::RELATIONAL_PROPERTIES))
             ));
-        } else {
+        } elseif ($result['created']) {
             $this->messenger()->addSuccess(new Message(
                 'Built hierarchy "%1$s" with %2$s groupings.', // @translate
                 $result['hierarchy']->getLabel(),
                 $result['groupings']
+            ));
+        } elseif (!$result['added'] && !$result['removed'] && !$result['reordered']) {
+            $this->messenger()->addSuccess(new Message(
+                'Hierarchy "%s" already matches the metadata.', // @translate
+                $result['hierarchy']->getLabel()
+            ));
+        } else {
+            $this->messenger()->addSuccess(new Message(
+                'Rebuilt hierarchy "%1$s": %2$s groupings added, %3$s removed, %4$s reordered.', // @translate
+                $result['hierarchy']->getLabel(),
+                $result['added'],
+                $result['removed'],
+                $result['reordered']
             ));
         }
         return $this->redirect()->toRoute('admin/hierarchy');
@@ -86,6 +108,7 @@ class IndexController extends AbstractActionController
         $view = new ViewModel;
         $view->setVariable('form', $this->form);
         $view->setVariable('buildForm', $this->getForm(Form::class)->setAttribute('id', 'hierarchy-build-form'));
+        $view->setVariable('buildableItemSets', $this->hierarchyBuilder->getBuildableItemSets(Module::RELATIONAL_PROPERTIES));
         return $view;
     }
 

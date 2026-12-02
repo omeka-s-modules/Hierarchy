@@ -3,6 +3,7 @@ $this->headScript()->appendFile($this->assetUrl('vendor/jstree/jstree.min.js', '
 $this->headScript()->appendFile($this->assetUrl('js/jstree-plugins.js', 'Omeka'));
 $this->headScript()->appendFile($this->assetUrl('vendor/sortablejs/Sortable.min.js', 'Omeka'));
 $this->headLink()->appendStylesheet($this->assetUrl('css/jstree.css', 'Omeka'));
+$this->headLink()->appendStylesheet($this->assetUrl('css/hierarchy.css', 'Hierarchy'));
 $this->headScript()->appendFile($this->assetUrl('js/hierarchy.js', 'Hierarchy'));
 $escapeHtml = $this->plugin('escapeHtml');
 $translate = $this->plugin('translate');
@@ -15,7 +16,26 @@ $form->prepare();
 </div>
 <div id="new-hierarchy">
     <button type= "button" class="hierarchy-add"><?php echo $escapeHtml($this->translate('Add Hierarchy')); ?></button>
-    <button type="submit" form="hierarchy-build-form"><?php echo $escapeHtml($translate('Build Hierarchy from metadata')); ?></button>
+</div>
+<div class="field" id="hierarchy-build">
+    <div class="field-meta">
+        <label for="hierarchy-build-item-set"><?php echo $escapeHtml($translate('Build Hierarchy from Metadata')); ?></label>
+        <a href="#" class="expand" aria-expanded="false" aria-controls="hierarchy-build-description" aria-label="<?php echo $escapeHtml($translate('Expand')); ?>"></a>
+        <div class="collapsible" id="hierarchy-build-description">
+            <div class="field-description"><?php echo $escapeHtml($buildableItemSets
+                ? $translate('Builds a hierarchy from the selected item set and item sets linked below it via metadata (see RELATIONAL_PROPERTIES in Module.php). Re-building a hierarchy overwrites any manual changes made here.')
+                : $translate('No item sets are linked to other item sets in their metadata.')); ?></div>
+        </div>
+    </div>
+    <div class="inputs">
+        <button type="submit" id="hierarchy-build-button" form="hierarchy-build-form" disabled><?php echo $escapeHtml($translate('Build')); ?></button>
+        <select name="item_set_id" id="hierarchy-build-item-set" form="hierarchy-build-form" required<?php echo $buildableItemSets ? '' : ' disabled'; ?>>
+            <option value=""><?php echo $escapeHtml($translate('Select item set…')); ?></option>
+            <?php foreach ($buildableItemSets as $itemSetId => $title): ?>
+            <option value="<?php echo $escapeHtml($itemSetId); ?>"><?php echo $escapeHtml($title ?? $translate('[Untitled]')); ?></option>
+            <?php endforeach; ?>
+        </select>
+    </div>
 </div>
 <?php echo $this->hierarchyHelper()->hierarchyFormElements($form); ?>
 <?php echo $this->form()->closeTag($form); ?>

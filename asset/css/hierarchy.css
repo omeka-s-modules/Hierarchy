@@ -144,3 +144,30 @@ ul.hierarchy-list li {
 ul.hierarchy-list > li:first-child {
     margin-top: 0;
 }
+
+#new-hierarchy {
+    margin-bottom: 12px;
+}
+
+#hierarchy-build {
+    background-color: transparent;
+    padding: 0;
+    margin-bottom: 12px;
+}
+
+/* Match the label line to the 36px button and dropdown. */
+#hierarchy-build .field-meta label {
+    line-height: 36px;
+    margin-bottom: 0;
+}
+
+#hierarchy-build .inputs {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+#hierarchy-build .inputs button,
+#hierarchy-build .inputs select {
+    margin: 0;
+}

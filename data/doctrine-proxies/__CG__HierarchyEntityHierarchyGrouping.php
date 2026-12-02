@@ -133,7 +133,7 @@ class HierarchyGrouping extends \Hierarchy\Entity\HierarchyGrouping implements \
      * {@inheritDoc}
      * @internal generated method: use only when explicitly handling proxy specific loading logic
      */
-    public function __setInitializer(\Closure $initializer = null): void
+    public function __setInitializer(?\Closure $initializer = null): void
     {
         $this->__initializer__ = $initializer;
     }
@@ -151,7 +151,7 @@ class HierarchyGrouping extends \Hierarchy\Entity\HierarchyGrouping implements \
      * {@inheritDoc}
      * @internal generated method: use only when explicitly handling proxy specific loading logic
      */
-    public function __setCloner(\Closure $cloner = null): void
+    public function __setCloner(?\Closure $cloner = null): void
     {
         $this->__cloner__ = $cloner;
     }
@@ -239,7 +239,7 @@ class HierarchyGrouping extends \Hierarchy\Entity\HierarchyGrouping implements \
     /**
      * {@inheritDoc}
      */
-    public function setItemSet(\Omeka\Entity\ItemSet $itemSet = NULL)
+    public function setItemSet(?\Omeka\Entity\ItemSet $itemSet = NULL)
     {
 
         $this->__initializer__ && $this->__initializer__->__invoke($this, 'setItemSet', [$itemSet]);

@@ -67,10 +67,10 @@ class Hierarchy extends \Hierarchy\Entity\Hierarchy implements \Doctrine\ORM\Pro
     public function __sleep()
     {
         if ($this->__isInitialized__) {
-            return ['__isInitialized__', 'id', 'label', 'position'];
+            return ['__isInitialized__', 'id', 'label', 'position', 'item_set'];
         }
 
-        return ['__isInitialized__', 'id', 'label', 'position'];
+        return ['__isInitialized__', 'id', 'label', 'position', 'item_set'];
     }
 
     /**
@@ -133,7 +133,7 @@ class Hierarchy extends \Hierarchy\Entity\Hierarchy implements \Doctrine\ORM\Pro
      * {@inheritDoc}
      * @internal generated method: use only when explicitly handling proxy specific loading logic
      */
-    public function __setInitializer(\Closure $initializer = null): void
+    public function __setInitializer(?\Closure $initializer = null): void
     {
         $this->__initializer__ = $initializer;
     }
@@ -151,7 +151,7 @@ class Hierarchy extends \Hierarchy\Entity\Hierarchy implements \Doctrine\ORM\Pro
      * {@inheritDoc}
      * @internal generated method: use only when explicitly handling proxy specific loading logic
      */
-    public function __setCloner(\Closure $cloner = null): void
+    public function __setCloner(?\Closure $cloner = null): void
     {
         $this->__cloner__ = $cloner;
     }
@@ -234,6 +234,28 @@ class Hierarchy extends \Hierarchy\Entity\Hierarchy implements \Doctrine\ORM\Pro
         $this->__initializer__ && $this->__initializer__->__invoke($this, 'getPosition', []);
 
         return parent::getPosition();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function setItemSet(?\Omeka\Entity\ItemSet $itemSet = NULL)
+    {
+
+        $this->__initializer__ && $this->__initializer__->__invoke($this, 'setItemSet', [$itemSet]);
+
+        return parent::setItemSet($itemSet);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function getItemSet()
+    {
+
+        $this->__initializer__ && $this->__initializer__->__invoke($this, 'getItemSet', []);
+
+        return parent::getItemSet();
     }
 
     /**
