@@ -28,13 +28,13 @@ $form->prepare();
         </div>
     </div>
     <div class="inputs">
-        <button type="submit" id="hierarchy-build-button" form="hierarchy-build-form" disabled><?php echo $escapeHtml($translate('Build')); ?></button>
         <select name="item_set_id" id="hierarchy-build-item-set" form="hierarchy-build-form" required<?php echo $buildableItemSets ? '' : ' disabled'; ?>>
             <option value=""><?php echo $escapeHtml($translate('Select item set…')); ?></option>
             <?php foreach ($buildableItemSets as $itemSetId => $title): ?>
             <option value="<?php echo $escapeHtml($itemSetId); ?>"><?php echo $escapeHtml($title ?? $translate('[Untitled]')); ?></option>
             <?php endforeach; ?>
         </select>
+        <button type="submit" id="hierarchy-build-button" form="hierarchy-build-form" disabled><?php echo $escapeHtml($translate('Build')); ?></button>
     </div>
 </div>
 <?php echo $this->hierarchyHelper()->hierarchyFormElements($form); ?>
