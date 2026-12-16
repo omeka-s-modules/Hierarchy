@@ -71,8 +71,9 @@ class HierarchyBuilder
      * Groupings are matched to the metadata by their item set path (the item
      * set IDs from the top level down). Matching groupings keep their ID and
      * label; groupings for new paths are created, and all others, including
-     * manually added ones, are deleted. Positions follow the title order. The
-     * hierarchy's own label is only set when it is created.
+     * manually added ones, are deleted. Positions follow the metadata order
+     * where there is one (see sortChildren()). The hierarchy's own label is
+     * only set when it is created.
      *
      * @param array $relationalProperties Map of property term => 'parent'|'child'
      * @param int $itemSetId The item set to build from
@@ -106,7 +107,7 @@ class HierarchyBuilder
                 $desired[$path] = ['item_set' => $itemSetId, 'parent' => $parentPath];
                 if ($children[$itemSetId]) {
                     $walk(
-                        $this->sortByTitle(array_keys($children[$itemSetId]), $titles),
+                        $this->sortChildren($children[$itemSetId], $titles),
                         $path,
                         $ancestors + [$itemSetId => true]
                     );
@@ -214,9 +215,10 @@ class HierarchyBuilder
      * Get the item set to item set links made by the relational properties.
      *
      * @param array $relationalProperties Map of property term => 'parent'|'child'
-     * @return array Map of parent item set ID => [child item set ID => true],
+     * @return array Map of parent item set ID => [child item set ID => order],
      *     including every linked item set (with an empty array if it has no
-     *     children)
+     *     children). The order is the ID of the parent's first value linking
+     *     to the child, or null if only the child links to the parent.
      */
     protected function getLinks(array $relationalProperties)
     {
@@ -226,11 +228,12 @@ class HierarchyBuilder
         }
         $children = [];
         $links = $this->connection->executeQuery(
-            'SELECT v.resource_id, v.value_resource_id, v.property_id
+            'SELECT v.resource_id, v.value_resource_id, v.property_id, v.id
             FROM value v
             INNER JOIN item_set subject ON subject.id = v.resource_id
             INNER JOIN item_set object ON object.id = v.value_resource_id
-            WHERE v.property_id IN (?) AND v.resource_id != v.value_resource_id',
+            WHERE v.property_id IN (?) AND v.resource_id != v.value_resource_id
+            ORDER BY v.id',
             [array_keys($directions)],
             [Connection::PARAM_INT_ARRAY]
         )->fetchAllAssociative();
@@ -238,11 +241,13 @@ class HierarchyBuilder
             if ($directions[$link['property_id']] === 'parent') {
                 $parentId = (int) $link['value_resource_id'];
                 $childId = (int) $link['resource_id'];
+                $order = null;
             } else {
                 $parentId = (int) $link['resource_id'];
                 $childId = (int) $link['value_resource_id'];
+                $order = (int) $link['id'];
             }
-            $children[$parentId][$childId] = true;
+            $children[$parentId][$childId] ??= $order;
             $children[$childId] ??= [];
         }
         return $children;
@@ -275,6 +280,26 @@ class HierarchyBuilder
             [$itemSetIds],
             [Connection::PARAM_INT_ARRAY]
         )->fetchAllKeyValue();
+    }
+
+    /**
+     * Sort an item set's children by the order of the parent's values linking
+     * to them (Omeka keeps values in ID order), followed by those linked only
+     * from the child, by title.
+     *
+     * @param array $children Map of child item set ID => order, from getLinks()
+     * @param array $titles Map of item set ID => title
+     * @return array Item set IDs
+     */
+    protected function sortChildren(array $children, array $titles)
+    {
+        $ordered = array_filter($children);
+        asort($ordered);
+        $unordered = array_diff_key($children, $ordered);
+        return array_merge(
+            array_keys($ordered),
+            $this->sortByTitle(array_keys($unordered), $titles)
+        );
     }
 
     /**
