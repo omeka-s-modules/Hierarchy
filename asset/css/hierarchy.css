@@ -155,12 +155,6 @@ ul.hierarchy-list > li:first-child {
     margin-bottom: 12px;
 }
 
-/* Match the label line to the 36px button and dropdown. */
-#hierarchy-build .field-meta label {
-    line-height: 36px;
-    margin-bottom: 0;
-}
-
 #hierarchy-build .inputs {
     display: flex;
     align-items: center;
@@ -170,4 +164,9 @@ ul.hierarchy-list > li:first-child {
 #hierarchy-build .inputs button,
 #hierarchy-build .inputs select {
     margin: 0;
+}
+
+/* Keep the dropdown from squeezing the button narrower than its label. */
+#hierarchy-build .inputs button {
+    flex-shrink: 0;
 }
