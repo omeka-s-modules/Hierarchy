@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-11-05 16:09-0800\n"
+"POT-Creation-Date: 2026-12-15 16:33-0800\n"
 "PO-Revision-Date: 2024-10-28 21:07+0000\n"
 "Last-Translator: Rubén Alcaraz Martínez <rubenalcarazmartinez@gmail.com>, 2025\n"
 "Language-Team: Catalan (Spain) (https://app.transifex.com/omeka/teams/14184/ca_ES/)\n"
@@ -21,27 +21,32 @@ msgstr ""
 "Language: ca_ES\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: Module.php:295 Module.php:318
+#: Module.php:346 Module.php:369
 #: view/hierarchy/common/resource-page-block-layout/hierarchy.phtml:53
 #: view/hierarchy/site-admin/index/index.phtml:41
 msgid "Hierarchies"
 msgstr "Jerarquies"
 
-#: src/Site/BlockLayout/Hierarchy.php:45
+#: src/Controller/IndexController.php:47
+#, php-format
+msgid "Relational metadata (%s)"
+msgstr ""
+
+#: src/Site/BlockLayout/Hierarchy.php:43
 msgid "(No site hierarchies assigned)"
 msgstr "(No s'ha assignat cap jerarquia de llocs)"
 
-#: src/Site/BlockLayout/Hierarchy.php:54 view/hierarchy/index/index.phtml:11
+#: src/Site/BlockLayout/Hierarchy.php:52 view/hierarchy/index/index.phtml:12
 msgid "Hierarchy"
 msgstr "Hierarchy"
 
-#: src/View/Helper/HierarchyHelper.php:309
+#: src/View/Helper/HierarchyHelper.php:301
 #: view/hierarchy/common/block-layout/hierarchy-public.phtml:65
 #: view/hierarchy/site/index/hierarchy.phtml:76
 msgid " (Private)"
 msgstr "(Privat)"
 
-#: src/View/Helper/HierarchyHelper.php:309
+#: src/View/Helper/HierarchyHelper.php:301
 #: view/hierarchy/common/block-layout/hierarchy-public.phtml:65
 msgid "[Untitled] (Private)"
 msgstr "[Sense títol] (Privat)"
@@ -63,13 +68,43 @@ msgstr "Restaura la jerarquia"
 msgid "Add grouping"
 msgstr "Afegeix un agrupament"
 
+#: view/hierarchy/common/hierarchy.phtml:22
+#, php-format
+msgid ""
+"Rebuilds this hierarchy from the metadata of \"%s\" and the item sets linked"
+" below it, overwriting changes made to its tree here."
+msgstr ""
+
+#: view/hierarchy/common/hierarchy.phtml:22
+msgid "Rebuild Hierarchy"
+msgstr ""
+
 #: view/hierarchy/index/grouping-form.phtml:10
 msgid "Select Item Set..."
 msgstr "Selecciona un conjunt de recursos..."
 
-#: view/hierarchy/index/index.phtml:17
+#: view/hierarchy/index/index.phtml:18
 msgid "Add Hierarchy"
 msgstr "Afegeix una jerarquia"
+
+#: view/hierarchy/index/index.phtml:22
+msgid "Build Hierarchy from Metadata"
+msgstr ""
+
+#: view/hierarchy/index/index.phtml:26
+msgid ""
+"Builds a hierarchy from the selected item set and item sets linked below it "
+"via metadata (see RELATIONAL_PROPERTIES in Module.php). Re-building a "
+"hierarchy overwrites any manual changes made here."
+msgstr ""
+
+#: view/hierarchy/index/index.phtml:27
+msgid "No item sets are linked to other item sets in their metadata."
+msgstr ""
+
+#: view/hierarchy/index/index.phtml:37
+msgid "Build"
+msgstr ""
 
 #: view/hierarchy/site-admin/index/index.phtml:19
 msgid "Site Hierarchies"
@@ -99,11 +134,11 @@ msgstr "Filtra les jerarquies"
 msgid "(Private)"
 msgstr "(Privat)"
 
-#: Module.php:132
+#: Module.php:169
 msgid "Link directly to item set"
 msgstr "Enllaç directe al conjunt de recursos"
 
-#: Module.php:133
+#: Module.php:170
 msgid ""
 "If checked, public hierarchy links will point directly to associated item "
 "set page instead of hierarchy grouping page."
@@ -112,22 +147,22 @@ msgstr ""
 "a la pàgina del conjunt de recursos associat, en lloc de la pàgina "
 "d'agrupació de la jerarquia."
 
-#: Module.php:146
+#: Module.php:183
 msgid "Show hierarchy label"
 msgstr "Mostra l'etiqueta de la jerarquia"
 
-#: Module.php:147
+#: Module.php:184
 msgid ""
 "If checked, assigned label will display as hierarchy header on public pages."
 msgstr ""
 "Si està marcada, l'etiqueta assignada es mostrarà com a encapçalament de la "
 "jerarquia a les pàgines públiques."
 
-#: Module.php:160
+#: Module.php:197
 msgid "Show hierarchy resource counts"
 msgstr "Mostra el nombre de jerarquies"
 
-#: Module.php:161
+#: Module.php:198
 msgid ""
 "If checked, hierarchy groupings will show # of resources within currently "
 "assigned itemSet."
@@ -135,28 +170,11 @@ msgstr ""
 "Si està marcada, els agrupaments de jerarquia mostraran el nombre de "
 "recursos dins del conjunt de recursos assignat."
 
-#: Module.php:184
-msgid "Combine hierarchy resources"
-msgstr "Mostra l'etiqueta de la jerarquia"
-
-#: Module.php:185
-msgid ""
-"If checked, groupings will display resources of all child groupings in "
-"resource counts and on hierarchy grouping browse pages. This option is "
-"disabled when \"Link directly to item set\" is checked, to avoid displaying "
-"an inaccurate count of Item Set resources."
-msgstr ""
-"Si està marcada, les agrupacions mostraran els recursos de totes les "
-"agrupacions filles en el recompte de recursos i a les pàgines públiques de "
-"navegació de la jerarquia. Aquesta opció es desactiva quan s'activa \"Enllaç"
-" directe al conjunt de recursos\", per evitar mostrar un recompte inexacte "
-"dels recursos del conjunt d'ítems."
-
-#: Module.php:199
+#: Module.php:240
 msgid "Show item sets beneath hierarchy"
 msgstr "Mostra els conjunts de recursos sota la jerarquia"
 
-#: Module.php:200
+#: Module.php:241
 msgid ""
 "If checked, all item sets assigned to hierarchy will display beneath "
 "hierarchy tree."
@@ -164,13 +182,13 @@ msgstr ""
 "Si està marcada, tots els conjunts d'ítems assignats a la jerarquia es "
 "mostraran sota l'arbre de la jerarquia."
 
-#: Module.php:213
+#: Module.php:254
 msgid "Show item set metadata on grouping page"
 msgstr ""
 "Mostra les metadades del conjunt de recursos a la pàgina d'agrupació de la "
 "jerarquia"
 
-#: Module.php:214
+#: Module.php:255
 msgid ""
 "If checked, associated item set metadata will display on hierarchy grouping "
 "page."
@@ -178,10 +196,42 @@ msgstr ""
 "Si està marcada, les metadades del conjunt de recursos associat es mostraran"
 " a la pàgina d'agrupació de la jerarquia."
 
-#: src/Controller/IndexController.php:44
+#: src/Controller/IndexController.php:43
+msgid "Select an item set to build a hierarchy from."
+msgstr ""
+
+#: src/Controller/IndexController.php:53
+#, php-format
+msgid ""
+"No hierarchy was built or rebuilt: no item sets are linked below \"%1$s\" by"
+" %2$s."
+msgstr ""
+
+#: src/Controller/IndexController.php:59
+#, php-format
+msgid "Built hierarchy \"%1$s\" with %2$s groupings."
+msgstr ""
+
+#: src/Controller/IndexController.php:65
+#, php-format
+msgid "Hierarchy \"%s\" already matches the metadata."
+msgstr ""
+
+#: src/Controller/IndexController.php:70
+#, php-format
+msgid ""
+"Rebuilt hierarchy \"%1$s\": %2$s groupings added, %3$s removed, %4$s "
+"reordered."
+msgstr ""
+
+#: src/Controller/IndexController.php:99
 msgid "Hierarchy successfully updated"
 msgstr "La jerarquia s'ha actualitzat correctament"
 
-#: src/View/Helper/HierarchyHelper.php:51
+#: src/View/Helper/HierarchyHelper.php:43
 msgid "Hierarchy Label"
 msgstr "Etiqueta de la jerarquia"
+
+#: src/Api/Adapter/HierarchyGroupingAdapter.php:81
+msgid "A grouping must belong to a hierarchy."
+msgstr ""
